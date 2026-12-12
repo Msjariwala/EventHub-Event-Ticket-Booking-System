@@ -18,7 +18,7 @@ const INITIAL_FILTERS: EventSearchFilters = {
 };
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white';
+  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 dark:border-white/10 dark:bg-[#0B0D11] dark:text-white';
 
 const LABEL_CLASS =
   'mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400';
@@ -82,7 +82,7 @@ export function SearchFilterBar({ onSearch, onReset }: SearchFilterBarProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900"
+      className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-white/10 dark:bg-[#14171F]"
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <FilterInput
@@ -159,7 +159,7 @@ export function SearchFilterBar({ onSearch, onReset }: SearchFilterBarProps) {
         <div className="flex items-end gap-2 sm:col-span-2">
           <button
             type="submit"
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
           >
             <Search className="h-4 w-4" />
             Search Events
@@ -167,7 +167,7 @@ export function SearchFilterBar({ onSearch, onReset }: SearchFilterBarProps) {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/5"
           >
             <RotateCcw className="h-4 w-4" />
             Clear

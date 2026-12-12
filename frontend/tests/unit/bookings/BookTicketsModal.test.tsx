@@ -118,4 +118,42 @@ describe('BookTicketsModal', () => {
       'Only 2 seat(s) available'
     );
   });
+
+  it('adjusts ticket quantity and total price with stepper buttons while clamping bounds', async () => {
+    const user = userEvent.setup();
+    const bookingsApi: BookingsApi = {
+      bookTickets: vi.fn(),
+      getMyBookings: vi.fn(),
+      cancelBooking: vi.fn(),
+    };
+
+    render(
+      <BookTicketsModal
+        event={{ ...sampleEvent, seatsAvailable: 2 }}
+        bookingsApi={bookingsApi}
+        onBooked={vi.fn()}
+        onClose={vi.fn()}
+      />
+    );
+
+    const increaseBtn = screen.getByRole('button', { name: /increase tickets/i });
+    const decreaseBtn = screen.getByRole('button', { name: /decrease tickets/i });
+    const input = screen.getByLabelText(/number of tickets/i);
+
+    await user.click(increaseBtn);
+    expect(input).toHaveValue(2);
+    expect(screen.getByText(/\$100\.00/)).toBeInTheDocument();
+
+    // Clamped at seatsAvailable (2)
+    await user.click(increaseBtn);
+    expect(input).toHaveValue(2);
+
+    await user.click(decreaseBtn);
+    expect(input).toHaveValue(1);
+    expect(screen.getByText(/\$50\.00/)).toBeInTheDocument();
+
+    // Clamped at minimum (1)
+    await user.click(decreaseBtn);
+    expect(input).toHaveValue(1);
+  });
 });

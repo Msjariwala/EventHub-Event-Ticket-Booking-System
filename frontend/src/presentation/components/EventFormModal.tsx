@@ -11,7 +11,7 @@ export interface EventFormModalProps {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white';
+  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 dark:border-white/10 dark:bg-[#0B0D11] dark:text-white';
 
 const LABEL_CLASS =
   'mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300';
@@ -130,7 +130,7 @@ export function EventFormModal({
       titleId="event-form-title"
       title={
         <>
-          <CalendarPlus className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+          <CalendarPlus className="h-5 w-5 text-blue-600 dark:text-blue-400" />
           {isEditing ? 'Edit Event' : 'New Event'}
         </>
       }
@@ -268,7 +268,7 @@ export function EventFormModal({
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-60"
           >
             {submitting
               ? 'Saving...'

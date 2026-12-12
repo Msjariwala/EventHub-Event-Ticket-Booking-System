@@ -3,7 +3,7 @@
 A full-stack **Event Ticket Booking System** built with **Test-Driven Development (Red-Green-Refactor)**, **Clean Architecture**, **SOLID principles**, transactional seat integrity in **PostgreSQL (Prisma ORM)**, and a responsive **React + TypeScript + Tailwind CSS v4** single-page application supporting **Light & Dark themes**.
 
 > **Live Application (Vercel + Neon PostgreSQL):** https://event-ticket-booking-system-three-beige.vercel.app  
-> **Verified Full-Stack Status:** **151 automated tests passing** (`94` backend unit + live Neon PostgreSQL integration tests; `57` frontend unit + component integration tests) plus live desktop & mobile E2E verification.
+> **Verified Full-Stack Status:** **157 automated tests passing** (`96` backend unit + live PostgreSQL integration tests; `61` frontend unit + component integration tests) plus live desktop & mobile E2E verification.
 
 ---
 
@@ -43,7 +43,7 @@ flowchart TB
 - **Atomic Concurrency & Data Integrity:** Booking (`POST /api/events/:id/book`) and cancellation (`POST /api/bookings/:id/cancel`) execute inside Prisma `$transaction` boundaries with conditional row checks (`seatsAvailable >= tickets`, `dateTime > NOW()`, `status = 'CONFIRMED'`), preventing overselling and double cancellation.
 - **Historical Price Snapshot:** Confirmed bookings persist `totalPrice` at booking time so later price edits do not alter past receipts.
 - **Validation, Auth & RBAC:** Zod validates requests at HTTP boundaries; JWT protects `/api/events*` and `/api/bookings*`; registration always assigns `USER`; `EventFormModal` and `EventService` enforce `ticketPrice > 0` and `seatsAvailable >= 1`.
-- **Light-Default Theme:** Tailwind v4 class-based `.dark` variant starts in Light mode regardless of OS settings and toggles cleanly via `ThemeContext`.
+- **Editorial Visual Design & Light-Default Theme:** Clean neutral surfaces (`#F8F9FA` light / `#0B0D11` dark) paired with royal blue (`blue-600`) primary actions, category-curated event photography (`public/images/`), underline category tabs, split-screen auth layout, and Tailwind v4 class-based `.dark` theme toggle.
 
 ---
 
@@ -83,8 +83,11 @@ backend/
 ### Frontend (`frontend/`)
 ```text
 frontend/
-├── index.html
+├── index.html                                # Google Fonts (Plus Jakarta Sans, JetBrains Mono)
 ├── vite.config.ts                            # Vite dev server (:5173) + /api proxy to :5000
+├── public/images/                            # Curated hero & category event photography
+│   ├── hero-events.jpg
+│   └── cat-{concert,conference,sports,theatre,comedy,workshop}.jpg
 └── src/
     ├── domain/
     │   ├── types/                            # Auth, Event, Booking interfaces
@@ -99,12 +102,13 @@ frontend/
     │   ├── eventsApi.ts                      # /events, /events/search, admin CRUD & add-seats
     │   └── bookingsApi.ts                    # /events/:id/book, /bookings/me, /bookings/:id/cancel
     ├── presentation/
+    │   ├── theme/eventTheme.ts               # Category color gradients, badges & cover images
     │   ├── components/                       # Navbar, ProtectedRoute, EventCard, SearchFilterBar,
     │   │                                     # BookTicketsModal, BookingCard, EventFormModal,
     │   │                                     # AddSeatsModal, ModalShell, AlertBanner, AuthCard
     │   └── pages/                            # LoginPage, RegisterPage, EventsPage,
     │                                         # MyBookingsPage, AdminEventsPage
-    ├── index.css                             # Tailwind v4 dark variant, scrollbar-gutter, page transitions
+    ├── index.css                             # Tailwind v4 dark variant, Inter/JetBrains Mono fonts, transitions
     ├── App.tsx                               # Routing shell, user-scoped state reset, booking modal/banner
     └── main.tsx
 ```
@@ -160,6 +164,16 @@ Open `http://localhost:5173` (Vite proxies `/api/*` requests to `http://localhos
 - **Production build:** `npm run build` (`tsc --noEmit && vite build`).
 - **Live deployment override (optional):** Set `VITE_API_URL="https://<your-backend-host>/api"` and configure `CORS_ORIGIN` on the backend.
 
+### 3. Deploy on Render (Blueprint [`render.yaml`](./render.yaml))
+1. Create a **New Blueprint Instance** in Render from this GitHub repository (Render reads `render.yaml` automatically).
+2. On **`eventhub-api`** (Web Service, `rootDir: backend`):
+   - Set `DATABASE_URL` (Supabase Transaction Pooler URI on port `6543` with `?pgbouncer=true`) and `DIRECT_URL` (Session Pooler URI on port `5432`).
+   - Set `CORS_ORIGIN` to your Render static site URL (e.g., `https://eventhub-web.onrender.com`).
+   - `JWT_SECRET` is auto-generated securely, `preDeployCommand` runs `npx prisma migrate deploy`, and `/api/health` is used for health checks.
+3. On **`eventhub-web`** (Static Site, `rootDir: frontend`):
+   - Set `VITE_API_URL` to `https://<your-eventhub-api>.onrender.com/api`.
+   - Client-side routes (`/* -> /index.html`) are handled via rewrite rules in `render.yaml`.
+
 ---
 
 ## Seeded Test Accounts & Sample Data
@@ -199,8 +213,8 @@ Full request payloads, query parameters, success JSON responses, and error codes
 
 | Suite | Command | Result | Coverage (Stmts / Branch / Funcs / Lines) | Full Report |
 | :--- | :--- | :--- | :--- | :--- |
-| **Backend** | `cd backend && npm run test:coverage` | **14 / 14 files**, **94 / 94 tests** (`82` unit + `12` Neon PostgreSQL integration) | **96.38%** / **89.53%** / **99.04%** / **96.38%** | [Backend Report](./reports/backend-test-report.md) |
-| **Frontend** | `cd frontend && npm run test:coverage` | **22 / 22 files**, **57 / 57 tests** | **94.89%** / **89.42%** / **90.17%** / **94.89%** | [Frontend Report](./reports/frontend-test-report.md) |
+| **Backend** | `cd backend && npm run test:coverage` | **14 / 14 files**, **96 / 96 tests** (`84` unit + `12` PostgreSQL integration) | **96.38%** / **89.53%** / **99.04%** / **96.38%** | [Backend Report](./reports/backend-test-report.md) |
+| **Frontend** | `cd frontend && npm run test:coverage` | **23 / 23 files**, **61 / 61 tests** | **95.31%** / **89.37%** / **90.67%** / **95.31%** | [Frontend Report](./reports/frontend-test-report.md) |
 
 ---
 

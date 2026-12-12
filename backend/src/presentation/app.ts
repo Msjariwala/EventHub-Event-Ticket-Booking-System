@@ -28,18 +28,23 @@ import { createEventRouter } from './routes/eventRoutes';
  */
 export function createApp(): Express {
   const app = express();
+  app.set('trust proxy', 1);
 
+  const normalizeOrigin = (origin: string) => origin.trim().replace(/\/+$/, '');
   const envOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
     .split(',')
-    .map((origin) => origin.trim())
+    .map(normalizeOrigin)
     .filter(Boolean);
-  const vercelOrigins = [
+  const platformOrigins = [
     process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
     process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : '',
+    process.env.RENDER_EXTERNAL_URL
+      ? normalizeOrigin(process.env.RENDER_EXTERNAL_URL)
+      : '',
   ].filter(Boolean);
-  const corsOrigins = Array.from(new Set([...envOrigins, ...vercelOrigins]));
+  const corsOrigins = Array.from(new Set([...envOrigins, ...platformOrigins]));
 
   app.use(helmet());
   app.use(
@@ -50,6 +55,16 @@ export function createApp(): Express {
   app.use(express.json());
 
   const jwtSecret = process.env.JWT_SECRET || 'dev-secret-change-me';
+  if (
+    process.env.NODE_ENV === 'production' &&
+    (!process.env.JWT_SECRET ||
+      jwtSecret === 'dev-secret-change-me' ||
+      jwtSecret.length < 16)
+  ) {
+    throw new Error(
+      'JWT_SECRET must be set to a secure random string (at least 16 characters) in production'
+    );
+  }
   const jwtExpiresIn = (process.env.JWT_EXPIRES_IN ||
     '1d') as import('jsonwebtoken').SignOptions['expiresIn'];
 

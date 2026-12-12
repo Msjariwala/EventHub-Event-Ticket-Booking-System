@@ -10,7 +10,7 @@ export interface MyBookingsPageProps {
 }
 
 /**
- * Responsive user bookings page displaying reservations and cancellation actions.
+ * Clean user bookings page displaying reservations and cancellation actions.
  */
 export function MyBookingsPage({ bookingsApi }: MyBookingsPageProps) {
   const [bookings, setBookings] = useState<BookingItem[]>([]);
@@ -63,16 +63,26 @@ export function MyBookingsPage({ bookingsApi }: MyBookingsPageProps) {
     }
   };
 
+  const confirmedCount = bookings.filter((b) => b.status === 'CONFIRMED').length;
+
   return (
     <section className="animate-page-enter mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
-          <Ticket className="h-7 w-7 text-indigo-600 dark:text-indigo-400" />
-          My Bookings
-        </h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          View your ticket reservations and manage upcoming cancellations.
-        </p>
+      <div className="flex flex-col justify-between gap-2 border-b border-slate-200 pb-5 sm:flex-row sm:items-end dark:border-white/10">
+        <div>
+          <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+            <Ticket className="h-7 w-7 text-blue-600 dark:text-blue-400" />
+            My Bookings
+          </h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            View your ticket reservations and manage upcoming cancellations.
+          </p>
+        </div>
+
+        {!loading && bookings.length > 0 && (
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            {confirmedCount} active {confirmedCount === 1 ? 'booking' : 'bookings'}
+          </p>
+        )}
       </div>
 
       {error && <AlertBanner message={error} />}
@@ -82,12 +92,12 @@ export function MyBookingsPage({ bookingsApi }: MyBookingsPageProps) {
           {[1, 2].map((slot) => (
             <div
               key={slot}
-              className="h-36 animate-pulse rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+              className="h-36 animate-pulse rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#14171F]"
             />
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-600 dark:border-white/15 dark:bg-[#14171F] dark:text-slate-400">
           You have not booked any events yet.
         </div>
       ) : (

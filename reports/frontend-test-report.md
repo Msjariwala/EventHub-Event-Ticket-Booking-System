@@ -3,7 +3,7 @@
 - **Generated:** 2026-12-12
 - **Command:** `cd frontend && npm run test:coverage` (`vitest run --coverage`)
 - **Environment:** jsdom + React Testing Library + `@testing-library/user-event`
-- **Unit & Integration Result:** **22 / 22 test files passed**, **57 / 57 tests passed**
+- **Unit & Integration Result:** **23 / 23 test files passed**, **61 / 61 tests passed**
 - **Production Build Check:** `npm run build` (`tsc --noEmit && vite build`) exits cleanly with code `0`
 
 ---
@@ -29,23 +29,24 @@
 | Login Page | `frontend/tests/unit/auth/LoginPage.test.tsx` | 2 | Passed |
 | Register Page | `frontend/tests/unit/auth/RegisterPage.test.tsx` | 2 | Passed |
 
-### Events Catalog & Search (`tests/unit/events/` — 5 files, 11 tests)
+### Events Catalog & Search (`tests/unit/events/` — 6 files, 14 tests)
 
 | Suite | File | Tests | Status |
 | :--- | :--- | :---: | :---: |
 | Event Domain Rules | `frontend/tests/unit/events/eventRules.test.ts` | 1 | Passed |
+| Event Category Theme | `frontend/tests/unit/events/eventTheme.test.ts` | 2 | Passed |
 | Events API Adapter | `frontend/tests/unit/events/eventsApi.test.ts` | 2 | Passed |
 | Event Card | `frontend/tests/unit/events/EventCard.test.tsx` | 3 | Passed |
 | Search & Filter Bar | `frontend/tests/unit/events/SearchFilterBar.test.tsx` | 2 | Passed |
-| Upcoming Events Page | `frontend/tests/unit/events/EventsPage.test.tsx` | 3 | Passed |
+| Upcoming Events Page | `frontend/tests/unit/events/EventsPage.test.tsx` | 4 | Passed |
 
-### Ticket Booking & My Bookings (`tests/unit/bookings/` — 5 files, 13 tests)
+### Ticket Booking & My Bookings (`tests/unit/bookings/` — 5 files, 14 tests)
 
 | Suite | File | Tests | Status |
 | :--- | :--- | :---: | :---: |
 | Booking Domain Rules | `frontend/tests/unit/bookings/bookingRules.test.ts` | 1 | Passed |
 | Bookings API Adapter | `frontend/tests/unit/bookings/bookingsApi.test.ts` | 3 | Passed |
-| Book Tickets Modal | `frontend/tests/unit/bookings/BookTicketsModal.test.tsx` | 3 | Passed |
+| Book Tickets Modal | `frontend/tests/unit/bookings/BookTicketsModal.test.tsx` | 4 | Passed |
 | Booking Card | `frontend/tests/unit/bookings/BookingCard.test.tsx` | 3 | Passed |
 | My Bookings Page | `frontend/tests/unit/bookings/MyBookingsPage.test.tsx` | 3 | Passed |
 
@@ -63,14 +64,15 @@
 
 | File / Directory | % Stmts | % Branch | % Funcs | % Lines |
 | :--- | :---: | :---: | :---: | :---: |
-| **All files** | **94.89%** | **89.42%** | **90.17%** | **94.89%** |
+| **All files** | **95.31%** | **89.37%** | **90.67%** | **95.31%** |
 | `src/App.tsx` | 87.95% | 85.71% | 57.14% | 87.95% |
 | `src/application/context/` | 87.27% | 81.57% | 100.00% | 87.27% |
 | `src/domain/events/` | 85.71% | 71.42% | 100.00% | 85.71% |
 | `src/domain/bookings/` | 81.25% | 71.42% | 100.00% | 81.25% |
 | `src/infrastructure/api/` | 100.00% | 92.85% | 100.00% | 100.00% |
-| `src/presentation/components/` | 95.50% | 93.87% | 89.79% | 95.50% |
-| `src/presentation/pages/` | 97.07% | 86.95% | 86.36% | 97.07% |
+| `src/presentation/components/` | 95.62% | 92.94% | 90.38% | 95.62% |
+| `src/presentation/pages/` | 97.30% | 88.03% | 87.50% | 97.30% |
+| `src/presentation/theme/` | 100.00% | 100.00% | 100.00% | 100.00% |
 
 ---
 

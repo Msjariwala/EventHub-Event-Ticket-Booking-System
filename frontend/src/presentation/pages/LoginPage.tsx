@@ -40,7 +40,7 @@ export function LoginPage() {
           Don&apos;t have an account?{' '}
           <Link
             to="/register"
-            className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
           >
             Create one
           </Link>
@@ -73,7 +73,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:opacity-60"
+          className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-60"
         >
           {submitting ? 'Signing in...' : 'Sign In'}
         </button>

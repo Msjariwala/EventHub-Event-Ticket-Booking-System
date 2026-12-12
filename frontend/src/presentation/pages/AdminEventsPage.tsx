@@ -1,24 +1,28 @@
 import { useEffect, useState } from 'react';
 import {
+  CalendarDays,
+  Layers,
   Loader2,
   Pencil,
   Plus,
   PlusCircle,
   ShieldCheck,
   Trash2,
+  Users,
 } from 'lucide-react';
 import { CreateEventPayload, EventItem } from '../../domain/types/event';
 import { EventsApi } from '../../infrastructure/api/eventsApi';
 import { AddSeatsModal } from '../components/AddSeatsModal';
 import { AlertBanner } from '../components/AlertBanner';
 import { EventFormModal } from '../components/EventFormModal';
+import { getCategoryTheme } from '../theme/eventTheme';
 
 export interface AdminEventsPageProps {
   eventsApi: EventsApi;
 }
 
 /**
- * Responsive Admin dashboard for managing events and seat inventory.
+ * Clean executive Admin dashboard for managing events and seat inventory.
  */
 export function AdminEventsPage({ eventsApi }: AdminEventsPageProps) {
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -100,12 +104,15 @@ export function AdminEventsPage({ eventsApi }: AdminEventsPageProps) {
     }
   };
 
+  const totalSeats = events.reduce((acc, ev) => acc + ev.seatsAvailable, 0);
+  const categoriesCount = new Set(events.map((ev) => ev.category)).size;
+
   return (
     <section className="animate-page-enter mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
-            <ShieldCheck className="h-7 w-7 text-indigo-600 dark:text-indigo-400" />
+          <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+            <ShieldCheck className="h-7 w-7 text-blue-600 dark:text-blue-400" />
             Admin Event Portal
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
@@ -116,12 +123,60 @@ export function AdminEventsPage({ eventsApi }: AdminEventsPageProps) {
         <button
           type="button"
           onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
         >
           <Plus className="h-4 w-4" />
           New Event
         </button>
       </div>
+
+      {/* Summary Metrics */}
+      {!loading && events.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-[#14171F]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200">
+              <CalendarDays className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Catalog Size
+              </p>
+              <p className="text-base font-bold text-slate-900 dark:text-white">
+                {events.length} {events.length === 1 ? 'event' : 'events'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-[#14171F]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200">
+              <Users className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Seat Inventory
+              </p>
+              <p className="text-base font-bold text-slate-900 dark:text-white">
+                {totalSeats} seats
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-[#14171F]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200">
+              <Layers className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Active Categories
+              </p>
+              <p className="text-base font-bold text-slate-900 dark:text-white">
+                {categoriesCount}{' '}
+                {categoriesCount === 1 ? 'category' : 'categories'}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {error && <AlertBanner message={error} />}
 
@@ -130,18 +185,18 @@ export function AdminEventsPage({ eventsApi }: AdminEventsPageProps) {
           {[1, 2, 3].map((slot) => (
             <div
               key={slot}
-              className="h-16 animate-pulse rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+              className="h-16 animate-pulse rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#14171F]"
             />
           ))}
         </div>
       ) : events.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600 dark:border-white/15 dark:bg-[#14171F] dark:text-slate-400">
           No events found. Click &quot;New Event&quot; to create one.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#14171F]">
+          <table className="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-white/10">
+            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:bg-white/5 dark:text-slate-400">
               <tr>
                 <th className="px-4 py-3">Code</th>
                 <th className="px-4 py-3">Event</th>
@@ -151,75 +206,98 @@ export function AdminEventsPage({ eventsApi }: AdminEventsPageProps) {
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-              {events.map((event) => (
-                <tr
-                  key={event.id}
-                  className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
-                >
-                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-300">
-                    {event.eventCode}
-                  </td>
-                  <td className="px-4 py-3">
-                    <p className="font-semibold text-slate-900 dark:text-white">
-                      {event.name}
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {event.venue} · {event.category}
-                    </p>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-300">
-                    {new Date(event.dateTime).toLocaleString(undefined, {
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
-                    })}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-900 dark:text-white">
-                    ${event.ticketPrice.toFixed(2)}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-700 dark:text-slate-300">
-                    {event.seatsAvailable}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right">
-                    <div className="inline-flex items-center justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setEditingEvent(event)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            <tbody className="divide-y divide-slate-100 dark:divide-white/10">
+              {events.map((event) => {
+                const theme = getCategoryTheme(event.category);
+                return (
+                  <tr
+                    key={event.id}
+                    className="hover:bg-slate-50/70 dark:hover:bg-white/5"
+                  >
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-500 dark:text-slate-400">
+                      {event.eventCode}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={theme.image}
+                          alt={event.name}
+                          className="h-9 w-12 shrink-0 rounded-md object-cover"
+                        />
+                        <div>
+                          <p className="font-semibold text-slate-900 dark:text-white">
+                            {event.name}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {event.venue} ·{' '}
+                            <span className="capitalize">{event.category}</span>
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-300">
+                      {new Date(event.dateTime).toLocaleString(undefined, {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      })}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-900 dark:text-white">
+                      ${event.ticketPrice.toFixed(2)}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <span
+                        className={`inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ${
+                          event.seatsAvailable === 0
+                            ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
+                            : event.seatsAvailable <= 10
+                              ? 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
+                              : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                        }`}
                       >
-                        <Pencil className="h-3.5 w-3.5" />
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setSeatsEvent(event)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
-                      >
-                        <PlusCircle className="h-3.5 w-3.5" />
-                        Add Seats
-                      </button>
-                      <button
-                        type="button"
-                        disabled={deletingId === event.id}
-                        onClick={() => void handleDelete(event.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
-                      >
-                        {deletingId === event.id ? (
-                          <>
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            Deleting...
-                          </>
-                        ) : (
-                          <>
-                            <Trash2 className="h-3.5 w-3.5" />
-                            Delete
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                        {event.seatsAvailable}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-right">
+                      <div className="inline-flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingEvent(event)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSeatsEvent(event)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/20"
+                        >
+                          <PlusCircle className="h-3.5 w-3.5" />
+                          Add Seats
+                        </button>
+                        <button
+                          type="button"
+                          disabled={deletingId === event.id}
+                          onClick={() => void handleDelete(event.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
+                        >
+                          {deletingId === event.id ? (
+                            <>
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              Deleting...
+                            </>
+                          ) : (
+                            <>
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Delete
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

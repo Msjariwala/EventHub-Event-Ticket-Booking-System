@@ -6,8 +6,9 @@ const port = Number(process.env.PORT) || 5000;
 const app = createApp();
 
 if (!process.env.VERCEL) {
-  const server = app.listen(port, () => {
-    console.log(`Server running on http://localhost:${port}`);
+  const host = '0.0.0.0';
+  const server = app.listen(port, host, () => {
+    console.log(`Server running on http://${host}:${port}`);
   });
 
   const shutdown = (signal: string) => {

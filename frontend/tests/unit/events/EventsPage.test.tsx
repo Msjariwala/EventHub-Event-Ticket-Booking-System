@@ -86,4 +86,31 @@ describe('EventsPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Network error');
   });
+
+  it('filters events when clicking category tabs and reloads all on All Events', async () => {
+    const user = userEvent.setup();
+    const sportsEvent: EventItem = {
+      ...sampleEvents[0],
+      id: 'e3',
+      eventCode: 'SPRT-2027-03',
+      name: 'National T20 Finals',
+      category: 'sports',
+    };
+    const eventsApi = createStubEventsApi({
+      search: vi.fn().mockResolvedValue([sportsEvent]),
+    });
+
+    render(<EventsPage eventsApi={eventsApi} onBookEvent={vi.fn()} />);
+    await screen.findByText('Midnight Electric Live');
+
+    await user.click(screen.getByRole('button', { name: /^sports$/i }));
+    expect(await screen.findByText('National T20 Finals')).toBeInTheDocument();
+    expect(eventsApi.search).toHaveBeenCalledWith({ category: 'sports' });
+
+    await user.click(screen.getByRole('button', { name: /^all events$/i }));
+    expect(
+      await screen.findByText('Midnight Electric Live')
+    ).toBeInTheDocument();
+    expect(eventsApi.listUpcoming).toHaveBeenCalledTimes(2);
+  });
 });

@@ -112,7 +112,7 @@ function AppShell({ services }: { services: AppServices }) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-screen flex-col bg-[#F8F9FA] text-slate-900 transition-colors dark:bg-[#0B0D11] dark:text-slate-100">
       <Navbar />
       <main className="flex-1">
         <Routes>
@@ -142,14 +142,14 @@ function AppShell({ services }: { services: AppServices }) {
                     <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
                       <div
                         role="status"
-                        className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-200"
+                        className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-200"
                       >
-                        <div className="flex items-center gap-2">
-                          <CheckCircle2 className="h-4 w-4 shrink-0" />
+                        <div className="flex flex-wrap items-center gap-2">
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                           <span>{bookingNotice}</span>
                           <Link
                             to="/bookings"
-                            className="font-semibold underline underline-offset-2 hover:text-emerald-900 dark:hover:text-emerald-100"
+                            className="font-semibold underline underline-offset-2 hover:text-emerald-950 dark:hover:text-white"
                           >
                             View My Bookings
                           </Link>
@@ -158,7 +158,7 @@ function AppShell({ services }: { services: AppServices }) {
                           type="button"
                           onClick={() => setBookingNotice(null)}
                           aria-label="Dismiss notification"
-                          className="rounded p-1 hover:bg-emerald-100 dark:hover:bg-emerald-900/50"
+                          className="rounded-lg p-1 text-emerald-700 hover:bg-emerald-100 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
                         >
                           <X className="h-4 w-4" />
                         </button>
