@@ -4,11 +4,15 @@ node_modules/
 # Build & coverage outputs
 dist/
 coverage/
+.vercel/
 
 # Environment variables & secrets
 .env
 .env.*
 !.env.example
+!**/.env.example
+*.pem
+*.key
 
 # Logs & OS files
 *.log
