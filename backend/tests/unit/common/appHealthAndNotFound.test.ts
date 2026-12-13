@@ -51,4 +51,20 @@ describe('App Health and 404 Fallback', () => {
       'https://eventhub-web.onrender.com'
     );
   });
+
+  it('allows preflight OPTIONS from deployed Render frontend origin', async () => {
+    delete process.env.CORS_ORIGIN;
+
+    const app = createApp();
+    const res = await request(app)
+      .options('/api/auth/login')
+      .set('Origin', 'https://eventhub-web-7ex3.onrender.com')
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'content-type,authorization');
+
+    expect(res.status).toBe(204);
+    expect(res.headers['access-control-allow-origin']).toBe(
+      'https://eventhub-web-7ex3.onrender.com'
+    );
+  });
 });

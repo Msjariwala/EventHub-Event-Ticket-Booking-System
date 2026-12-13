@@ -36,6 +36,7 @@ export function createApp(): Express {
     .map(normalizeOrigin)
     .filter(Boolean);
   const platformOrigins = [
+    'https://eventhub-web-7ex3.onrender.com',
     process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
     process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
@@ -46,10 +47,17 @@ export function createApp(): Express {
   ].filter(Boolean);
   const corsOrigins = Array.from(new Set([...envOrigins, ...platformOrigins]));
 
-  app.use(helmet());
+  const corsOptions: cors.CorsOptions = {
+    origin: corsOrigins.length === 1 ? corsOrigins[0] : corsOrigins,
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  };
+
+  app.use(cors(corsOptions));
+  app.options('*', cors(corsOptions));
   app.use(
-    cors({
-      origin: corsOrigins.length === 1 ? corsOrigins[0] : corsOrigins,
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
     })
   );
   app.use(express.json());
