@@ -2,8 +2,11 @@
 
 A full-stack **Event Ticket Booking System** built with **Test-Driven Development (Red-Green-Refactor)**, **Clean Architecture**, **SOLID principles**, transactional seat integrity in **PostgreSQL (Prisma ORM)**, and a responsive **React + TypeScript + Tailwind CSS v4** single-page application supporting **Light & Dark themes**.
 
-> **Live Application (Vercel + Neon PostgreSQL):** https://event-ticket-booking-system-three-beige.vercel.app  
-> **Verified Full-Stack Status:** **157 automated tests passing** (`96` backend unit + live PostgreSQL integration tests; `61` frontend unit + component integration tests) plus live desktop & mobile E2E verification.
+> **Live Application (Render + Supabase PostgreSQL):**
+> - **Frontend:** https://eventhub-web-7ex3.onrender.com
+> - **Backend API:** https://eventhub-event-ticket-booking-system.onrender.com (`/api/health`)
+>
+> **Verified Full-Stack Status:** **158 automated tests passing** (`97` backend unit + live Supabase PostgreSQL integration tests; `61` frontend unit + component integration tests) plus live desktop & mobile E2E verification.
 
 ---
 
@@ -13,9 +16,9 @@ A full-stack **Event Ticket Booking System** built with **Test-Driven Developmen
 | :--- | :--- |
 | **Frontend** | React 18, TypeScript, Vite 6, Tailwind CSS v4, React Router v6, Lucide React, Context API |
 | **Backend** | Node.js, Express, TypeScript (`strict`), Zod validation, `jsonwebtoken` (JWT), `bcryptjs`, Helmet, CORS |
-| **Database & ORM** | PostgreSQL (Neon Serverless), Prisma ORM (`$transaction`, parameterized SQL, migrations & seed) |
+| **Database & ORM** | PostgreSQL (Supabase), Prisma ORM (`$transaction`, parameterized SQL, migrations, RLS & check constraints, seed) |
 | **Testing & QA** | Vitest, Supertest, React Testing Library, `@testing-library/user-event`, jsdom, `@vitest/coverage-v8` |
-| **Deployment** | Vercel (`@vercel/static-build` SPA + `@vercel/node` serverless API + automated `prisma migrate deploy`) |
+| **Deployment** | Render ([`render.yaml`](./render.yaml) Web Service + Static Site with SPA rewrite) & Supabase PostgreSQL |
 
 ---
 
@@ -24,12 +27,12 @@ A full-stack **Event Ticket Booking System** built with **Test-Driven Developmen
 ```mermaid
 flowchart TB
   Client["React 18 SPA (Vite + Tailwind CSS v4)\nContext (Auth / Theme) • Domain Rules • Fetch JWT Client"]
-  Router["Vercel Routing / Vite Proxy\n/* -> SPA Bundle | /api/* -> Express REST API"]
+  Router["Render Routing / Vite Proxy\n/* -> SPA Static Site | /api/* -> Express REST API"]
   Pres["Presentation Layer\nRoutes -> Auth & RBAC Middleware -> Zod -> Controllers -> ErrorHandler"]
   App["Application Services\nAuthService • EventService • BookingService"]
   Dom["Domain Layer (SOLID / DIP)\nEntities • DomainError Hierarchy • Repository & Security Interfaces"]
   Infra["Infrastructure Layer\nPrisma Repositories ($transaction) • BcryptPasswordHasher • JwtTokenService"]
-  DB[("Neon Serverless PostgreSQL\nusers • events • bookings")]
+  DB[("Supabase PostgreSQL\nusers • events • bookings (RLS + Checks)")]
 
   Client -->|"HTTPS / JSON + Bearer JWT"| Router
   Router --> Pres
@@ -52,9 +55,10 @@ flowchart TB
 ### Backend (`backend/`)
 ```text
 backend/
+├── tsconfig.build.json                       # Production TypeScript config (compiles src/ only -> dist/)
 ├── prisma/
-│   ├── schema.prisma                         # PostgreSQL models: User, Event, Booking
-│   ├── migrations/                           # Versioned Prisma SQL migrations
+│   ├── schema.prisma                         # PostgreSQL models: User, Event, Booking (DATABASE_URL + DIRECT_URL)
+│   ├── migrations/                           # Versioned Prisma SQL migrations (init + RLS & check constraints)
 │   └── seed.ts                               # Idempotent seed (Admin, Demo Users, 17 events, bookings)
 ├── src/
 │   ├── domain/
@@ -68,22 +72,22 @@ backend/
 │   │   ├── repositories/                     # Prisma repository implementations
 │   │   └── security/                         # BcryptPasswordHasher, JwtTokenService
 │   ├── presentation/
-│   │   ├── app.ts                            # Composition root, /api/health, JSON 404 fallback
+│   │   ├── app.ts                            # Composition root, CORS, Helmet, production JWT check, /api/health
 │   │   ├── controllers/                      # AuthController, EventController, BookingController
 │   │   ├── middlewares/                      # JWT auth, ADMIN role check, centralized errorHandler
 │   │   ├── routes/                           # authRoutes, eventRoutes, bookingRoutes
 │   │   ├── utils/                            # asyncHandler
 │   │   └── validators/                       # Zod schemas (auth, events, bookings)
-│   └── server.ts                             # HTTP server bootstrap & graceful shutdown
+│   └── server.ts                             # HTTP server bootstrap (0.0.0.0) & graceful shutdown
 └── tests/
-    ├── unit/                                 # Auth, Events, Bookings, ErrorHandler, Health unit suites
-    └── integration/                          # Live Neon PostgreSQL & concurrency integration tests
+    ├── unit/                                 # Auth, Events, Bookings, ErrorHandler, CORS/Health unit suites
+    └── integration/                          # Live Supabase PostgreSQL & concurrency integration tests
 ```
 
 ### Frontend (`frontend/`)
 ```text
 frontend/
-├── index.html                                # Google Fonts (Plus Jakarta Sans, JetBrains Mono)
+├── index.html                                # Inter & JetBrains Mono fonts, inline SVG favicon
 ├── vite.config.ts                            # Vite dev server (:5173) + /api proxy to :5000
 ├── public/images/                            # Curated hero & category event photography
 │   ├── hero-events.jpg
@@ -102,7 +106,7 @@ frontend/
     │   ├── eventsApi.ts                      # /events, /events/search, admin CRUD & add-seats
     │   └── bookingsApi.ts                    # /events/:id/book, /bookings/me, /bookings/:id/cancel
     ├── presentation/
-    │   ├── theme/eventTheme.ts               # Category color gradients, badges & cover images
+    │   ├── theme/eventTheme.ts               # Category indicator dots & curated cover photography
     │   ├── components/                       # Navbar, ProtectedRoute, EventCard, SearchFilterBar,
     │   │                                     # BookTicketsModal, BookingCard, EventFormModal,
     │   │                                     # AddSeatsModal, ModalShell, AlertBanner, AuthCard
@@ -119,22 +123,25 @@ frontend/
 
 ### Prerequisites
 - **Node.js** v20+ (tested on Node.js `v24.13.0`) and **npm** v10+
-- A **PostgreSQL** database (e.g., [Neon](https://neon.tech/) serverless PostgreSQL or local PostgreSQL)
+- A **Supabase PostgreSQL** project (or any PostgreSQL database)
 
 ### 1. Configure Backend & Database (`backend/`)
 ```bash
-git clone https://github.com/DevPatel1479/event-ticket-booking-system.git
-cd event-ticket-booking-system/backend
+git clone https://github.com/Msjariwala/EventHub-Event-Ticket-Booking-System.git
+cd EventHub-Event-Ticket-Booking-System/backend
 npm install
 cp .env.example .env
 ```
 
-Update `backend/.env` with your PostgreSQL connection string (`DATABASE_URL`) and `JWT_SECRET`:
+Update `backend/.env` with your Supabase PostgreSQL connection strings (`DATABASE_URL` pooler + `DIRECT_URL` session) and a strong `JWT_SECRET`:
 ```env
 PORT=5000
 NODE_ENV=development
 CORS_ORIGIN=http://localhost:5173
-DATABASE_URL="postgresql://USER:PASSWORD@HOST/DB_NAME?sslmode=require&connect_timeout=15"
+
+DATABASE_URL="postgresql://postgres.[PROJECT_REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:6543/postgres?pgbouncer=true&sslmode=require"
+DIRECT_URL="postgresql://postgres.[PROJECT_REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:5432/postgres?sslmode=require"
+
 JWT_SECRET="replace-with-a-long-random-secret-key"
 JWT_EXPIRES_IN="1d"
 
@@ -164,15 +171,19 @@ Open `http://localhost:5173` (Vite proxies `/api/*` requests to `http://localhos
 - **Production build:** `npm run build` (`tsc --noEmit && vite build`).
 - **Live deployment override (optional):** Set `VITE_API_URL="https://<your-backend-host>/api"` and configure `CORS_ORIGIN` on the backend.
 
-### 3. Deploy on Render (Blueprint [`render.yaml`](./render.yaml))
-1. Create a **New Blueprint Instance** in Render from this GitHub repository (Render reads `render.yaml` automatically).
-2. On **`eventhub-api`** (Web Service, `rootDir: backend`):
-   - Set `DATABASE_URL` (Supabase Transaction Pooler URI on port `6543` with `?pgbouncer=true`) and `DIRECT_URL` (Session Pooler URI on port `5432`).
-   - Set `CORS_ORIGIN` to your Render static site URL (e.g., `https://eventhub-web.onrender.com`).
-   - `JWT_SECRET` is auto-generated securely, `preDeployCommand` runs `npx prisma migrate deploy`, and `/api/health` is used for health checks.
-3. On **`eventhub-web`** (Static Site, `rootDir: frontend`):
-   - Set `VITE_API_URL` to `https://<your-eventhub-api>.onrender.com/api`.
-   - Client-side routes (`/* -> /index.html`) are handled via rewrite rules in `render.yaml`.
+### 3. Deploy on Render (Blueprint [`render.yaml`](./render.yaml) or Manual)
+1. Create a **New Blueprint Instance** in Render from this GitHub repository (Render reads `render.yaml` automatically) or configure the two services manually:
+2. **`eventhub-api` (Web Service, `rootDir: backend`):**
+   - **Build Command:** `npm install --include=dev && npm run build`
+   - **Pre-Deploy Command:** `npx prisma migrate deploy`
+   - **Start Command:** `npm start`
+   - **Health Check Path:** `/api/health`
+   - **Env Vars:** `NODE_ENV=production`, `DATABASE_URL` (Supabase Transaction Pooler port `6543`), `DIRECT_URL` (Session Pooler port `5432`), `JWT_SECRET` (random >= 16 chars), `CORS_ORIGIN` (e.g. `https://eventhub-web-7ex3.onrender.com`).
+3. **`eventhub-web` (Static Site, `rootDir: frontend`):**
+   - **Build Command:** `npm install --include=dev && npm run build`
+   - **Publish Directory:** `dist`
+   - **Env Var:** `VITE_API_URL=https://eventhub-event-ticket-booking-system.onrender.com/api`
+   - **Redirects/Rewrites:** `/* -> /index.html` (`Rewrite`) for client-side routing.
 
 ---
 
@@ -213,7 +224,7 @@ Full request payloads, query parameters, success JSON responses, and error codes
 
 | Suite | Command | Result | Coverage (Stmts / Branch / Funcs / Lines) | Full Report |
 | :--- | :--- | :--- | :--- | :--- |
-| **Backend** | `cd backend && npm run test:coverage` | **14 / 14 files**, **96 / 96 tests** (`84` unit + `12` PostgreSQL integration) | **96.38%** / **89.53%** / **99.04%** / **96.38%** | [Backend Report](./reports/backend-test-report.md) |
+| **Backend** | `cd backend && npm run test:coverage` | **14 / 14 files**, **97 / 97 tests** (`85` unit + `12` Supabase PostgreSQL integration) | **96.38%** / **89.53%** / **99.04%** / **96.38%** | [Backend Report](./reports/backend-test-report.md) |
 | **Frontend** | `cd frontend && npm run test:coverage` | **23 / 23 files**, **61 / 61 tests** | **95.31%** / **89.37%** / **90.67%** / **95.31%** | [Frontend Report](./reports/frontend-test-report.md) |
 
 ---
